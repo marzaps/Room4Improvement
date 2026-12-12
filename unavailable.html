@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratory unavailable | Room4Improvement</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="app">
+<header class="site-header">
+  <a class="logo" href="labs.html" aria-label="Room4Improvement"></a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="labs.html" aria-current="page">Laboratories</a>
+    <a href="reservations.html">My Reservations</a>
+    <a href="login.html">Log out</a>
+  </nav>
+</header>
+<main class="narrow">
+  <h1 class="sr-only">Availability result</h1>
+  <section class="lab-card">
+    <span class="badge">Comp Lab 1</span>
+    <p class="meta"><u>Room:</u> S-501 &nbsp; <u>Capacity:</u> 60 students</p>
+    <div class="details">
+      <h2>Reservation details</h2>
+      <label>Date <input value="22/11/2026" readonly></label>
+      <div class="row">
+        <label>Start time <input value="8:00 AM" readonly></label>
+        <label>End time <input value="10:00 AM" readonly></label>
+      </div>
+      <label>Number of students <input value="30 students" readonly></label>
+    </div>
+  </section>
+</main>
+<div class="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+    <h2 id="popup-title">Laboratory unavailable</h2>
+    <p>Comp Lab 1 is already reserved at that time. Choose another time or pick a different laboratory.</p>
+    <div class="modal-actions">
+      <a class="btn" href="availability.html">Choose another time</a>
+      <a class="btn alt" href="labs.html">Pick another laboratory</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer"><span>Room4Improvement Project @ 2026</span><span>PUP Manila</span></footer>
+</body>
+</html>

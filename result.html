@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Availability result | Room4Improvement</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="result">
+<header class="site-header">
+  <a class="logo" href="labs.html" aria-label="Room4Improvement"></a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="labs.html" aria-current="page">Laboratories</a>
+    <a href="reservations.html">My Reservations</a>
+    <a href="login.html">Log out</a>
+  </nav>
+</header>
+<main class="narrow">
+  <h1 class="sr-only">Availability result</h1>
+  <section class="lab-card">
+    <span class="badge" id="lab-name">Comp Lab 1</span>
+    <p class="meta"><u>Room:</u> <span id="lab-room">S-501</span> &nbsp; <u>Capacity:</u> <span id="lab-cap">60</span> students</p>
+    <div class="details">
+      <h2 id="result-title">Comp Lab 1 is available!</h2>
+      <label>Date <input id="r-date" readonly></label>
+      <div class="row">
+        <label>Start time <input id="r-start" readonly></label>
+        <label>End time <input id="r-end" readonly></label>
+      </div>
+      <label>Number of students <input id="r-students" readonly></label>
+      <a class="btn" id="reserve" href="reservations.html">Reserve Laboratory</a>
+    </div>
+  </section>
+</main>
+
+
+<footer class="site-footer"><span>Room4Improvement Project @ 2026</span><span>PUP Manila</span></footer>
+<script src="app.js"></script>
+</body>
+</html>

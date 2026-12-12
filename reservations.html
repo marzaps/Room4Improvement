@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Reservations | Room4Improvement</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body class="app" data-page="reservations">
+<header class="site-header">
+  <a class="logo" href="labs.html" aria-label="Room4Improvement"></a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="labs.html">Laboratories</a>
+    <a href="reservations.html" aria-current="page">My Reservations</a>
+    <a href="login.html">Log out</a>
+  </nav>
+</header>
+<main>
+  <h1>My Reservations</h1>
+  <p class="lead">Review your reservation details and keep track of your own bookings.</p>
+  <section class="panel">
+    <table>
+      <thead><tr><th>Laboratory</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+</main>
+<footer class="site-footer"><span>Room4Improvement Project @ 2026</span><span>PUP Manila</span></footer>
+<script src="app.js"></script>
+</body>
+</html>
