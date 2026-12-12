@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Check Availability | Room4Improvement</title>
+
+  <link rel="icon" type="image/png" href="images/room4imp-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body class="app" data-page="availability">
+
+  <header class="site-header">
+    <a class="brand" href="labs.html" aria-label="Room4Improvement home">
+      <img class="brand-logo" src="images/room4imp-logo.png" alt="Room4Improvement logo">
+      <img class="brand-word" src="images/room4imp-Wordlogo.png" alt="Room4Improvement">
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="labs.html" class="active" aria-current="page">Laboratories</a>
+      <a href="reservations.html">My Reservations</a>
+      <a href="login.html">Log out</a>
+    </nav>
+  </header>
+
+<main class="narrow">
+  <h1 class="sr-only">Check availability</h1>
+  <section class="lab-card">
+    <span class="badge" id="lab-name">Comp Lab 1</span>
+    <p class="meta"><u>Room:</u> <span id="lab-room">S-501</span> &nbsp; <u>Capacity:</u> <span id="lab-cap">60</span> students</p>
+    <form class="details" id="check-form" action="result.html" method="get">
+      <h2>Reservation details</h2>
+      <label>Date <input type="date" id="date" name="date" required></label>
+      <div class="row">
+        <label>Start time <input type="time" id="start" name="start" required></label>
+        <label>End time <input type="time" id="end" name="end" required></label>
+      </div>
+      <label>Number of students
+        <input type="number" id="students" name="students" min="1" max="60" placeholder="Enter number of students" required></label>
+      <p class="error" id="error" role="alert"></p>
+      <button class="btn" type="submit">Check availability</button>
+    </form>
+  </section>
+</main>
+
+<div class="overlay" id="unavailable">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="popup-title">
+    <h2 id="popup-title">Comp Lab 1 is unavailable</h2>
+    <p id="popup-msg">This laboratory is already reserved at that time. Choose another time or pick a different laboratory.</p>
+    <div class="modal-actions">
+      <a class="btn" id="another-time" href="availability.html">Choose another time</a>
+      <a class="btn alt" href="labs.html">Pick another laboratory</a>
+    </div>
+  </div>
+</div>
+
+<footer class="site-footer"><span>Room4Improvement Project @ 2026</span><span>PUP Manila</span></footer>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laboratories | Room4Improvement</title>
+
+  <link rel="icon" type="image/png" href="images/room4imp-logo.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+
+<body class="app" data-page="labs">
+
+  <header class="site-header">
+    <a class="brand" href="labs.html" aria-label="Room4Improvement home">
+      <img class="brand-logo" src="images/room4imp-logo.png" alt="Room4Improvement logo">
+      <img class="brand-word" src="images/room4imp-Wordlogo.png" alt="Room4Improvement">
+    </a>
+
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="labs.html" class="active" aria-current="page">Laboratories</a>
+      <a href="reservations.html">My Reservations</a>
+      <a href="login.html">Log out</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Laboratories</h1>
+    <p class="lead">See which computer laboratories are available right now.</p>
+
+    <section class="panel" aria-label="Laboratory list">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Laboratory</th>
+            <th scope="col">Room</th>
+            <th scope="col">Capacity</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody id="rows">
+          <tr>
+            <td data-label="Laboratory">COMP LAB 1</td>
+            <td data-label="Room">S-501</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=1">View</a></td>
+          </tr>
+          <tr>
+            <td data-label="Laboratory">COMP LAB 2</td>
+            <td data-label="Room">S-503</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=2">View</a></td>
+          </tr>
+          <tr>
+            <td data-label="Laboratory">COMP LAB 3</td>
+            <td data-label="Room">S-505</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=3">View</a></td>
+          </tr>
+          <tr>
+            <td data-label="Laboratory">COMP LAB 4</td>
+            <td data-label="Room">S-507</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=4">View</a></td>
+          </tr>
+          <tr>
+            <td data-label="Laboratory">COMP LAB 5</td>
+            <td data-label="Room">S-509</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=5">View</a></td>
+          </tr>
+          <tr>
+            <td data-label="Laboratory">COMP LAB 6</td>
+            <td data-label="Room">S-511</td>
+            <td data-label="Capacity">60</td>
+            <td data-label="Action"><a href="availability.html?lab=6">View</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Room4Improvement Project @ 2026</span>
+    <span>PUP Manila</span>
+  </footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
