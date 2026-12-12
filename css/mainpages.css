@@ -1,0 +1,667 @@
+/* style.css: Home, About, Login and Register styles combined. Needs base.css loaded first. */
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  min-height: calc(100vh - 6rem);
+  padding: clamp(1.5rem, 5vw, 6rem) var(--page-gutter) clamp(3rem, 6vw, 7rem);
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: none;
+  font-size: clamp(3.5rem, 4.2vw, 5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-light);
+}
+
+.hero h1 .accent { color: var(--blue-accent); }
+
+.hero p {
+  margin: clamp(1rem, 2vw, 2.25rem) 0 0;
+  max-width: min(42vw, 100%);
+  font-size: clamp(0.95rem, 1.4vw, 1.65rem);
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: justify;
+  color: var(--text-light);
+  padding-left: 1.25rem;
+  border-left: 4px solid var(--blue-accent);
+}
+
+.hero-text {
+  position: relative;
+  top: -2rem;
+}
+
+/* ---------- Hero animated icons ---------- */
+.visual {
+  position: relative;
+  justify-self: center;
+  width: clamp(23rem, 28vw, 34rem);
+  aspect-ratio: 1;
+}
+
+.icon { width: 52%; height: 52%; display: block; }
+
+/* pulsing rings */
+.ring {
+  position: absolute;
+  border: 1px solid rgba(220, 223, 245, 0.2);
+  border-radius: 50%;
+  animation: pulse 5s ease-in-out infinite;
+}
+.ring-1 { inset: 4%; }
+.ring-2 { inset: 20%; animation-delay: 1.2s; }
+
+/* centre monitor */
+.core {
+  position: absolute;
+  inset: 34%;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  background: linear-gradient(145deg, #1233f5, #3a37d1);
+  border-radius: 28%;
+  box-shadow: 0 0 3rem rgba(18, 51, 245, 0.55);
+}
+.core .icon { width: 62%; height: 62%; }
+
+.draw-check {
+  stroke-dasharray: 14;
+  stroke-dashoffset: 14;
+  animation: draw 4s ease-in-out infinite;
+}
+
+/* floating icon tiles */
+.tile {
+  position: absolute;
+  width: 23%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-light);
+  background: rgba(4, 21, 78, 0.9);
+  border: 1px solid rgba(220, 223, 245, 0.18);
+  border-radius: 28%;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+  animation: float var(--t, 6s) ease-in-out var(--d, 0s) infinite;
+}
+.tile .icon { width: 52%; height: 52%; }
+
+.tile-calendar { top: 6%;    left: 6%;  --t: 6s;   --d: 0s; }
+.tile-clock    { top: 6%;    right: 6%; --t: 7s;   --d: -2s; }
+.tile-check    { bottom: 6%; left: 6%;  --t: 6.5s; --d: -3.5s; }
+.tile-list     { bottom: 6%; right: 6%; --t: 7.5s; --d: -1s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-0.9rem); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(0.97); opacity: 0.5; }
+  50%      { transform: scale(1.03); opacity: 1; }
+}
+
+@keyframes draw {
+  0%, 15%  { stroke-dashoffset: 14; }
+  40%, 85% { stroke-dashoffset: 0; }
+  100%     { stroke-dashoffset: 14; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring, .tile, .draw-check { animation: none; }
+  .draw-check { stroke-dashoffset: 0; }
+}
+
+/* ---------- Feature cards (layout) ---------- */
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 24rem));
+  justify-content: center;
+  gap: clamp(1rem, 1.5vw, 2rem);
+  padding: 0 var(--page-gutter) clamp(2rem, 3.5vw, 4rem);
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .hero     { grid-template-columns: minmax(0, 1fr); }
+  .visual   { width: min(100%, 22rem); }
+  .features { grid-template-columns: minmax(0, 24rem); }
+  .hero p   { max-width: 100%; }
+  .hero h1  { max-width: 100%; }
+}
+
+/* =====================================================
+   Home page motion
+   ===================================================== */
+
+/* hero: text slides in from the left, icons from the right */
+.hero-text { animation: slide-in-left 0.9s ease-out backwards; }
+.visual    { animation: slide-in-right 0.9s ease-out 0.15s backwards; }
+
+/* three feature cards: rise in one after another */
+.features .card { animation: card-rise 0.7s ease-out backwards; }
+.features .card:nth-child(1) { animation-delay: 0.5s; }
+.features .card:nth-child(2) { animation-delay: 0.65s; }
+.features .card:nth-child(3) { animation-delay: 0.8s; }
+
+/* feature cards: no shine here. Instead an accent bar grows across the top on hover */
+.features .card::before {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #1233f5, #8f94ff);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+  animation: none;
+}
+
+.features .card:hover::before {
+  transform: scaleX(1);
+  animation: none;
+}
+
+/* hero: shine sweeps across the centre monitor and the floating tiles */
+@keyframes hero-shine {
+  0%        { left: -75%; }
+  35%, 100% { left: 125%; }
+}
+
+.core, .tile { overflow: hidden; }
+
+.core::after,
+.tile::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  animation: hero-shine 4.5s ease-in-out 1.2s infinite;
+}
+
+.tile-clock::after    { animation-delay: 2s; }
+.tile-check::after    { animation-delay: 2.8s; }
+.tile-list::after     { animation-delay: 3.6s; }
+
+/* hero headline: a light shimmer passes through the text, then it rests */
+@keyframes headline-shimmer {
+  0%       { background-position: 100% 0; }
+  45%,100% { background-position: 0% 0; }
+}
+
+.hero h1 {
+  background: linear-gradient(110deg, #dcdff5 38%, #ffffff 50%, #dcdff5 62%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: headline-shimmer 5s ease-in-out 1.2s infinite;
+}
+
+.hero h1 .accent {
+  background: linear-gradient(110deg, #1233f5 38%, #7f8bff 50%, #1233f5 62%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: headline-shimmer 5s ease-in-out 1.2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-text, .visual, .features .card { animation: none; }
+  .features .card::before { transition: none; }
+  .core::after, .tile::after { animation: none; }
+  .hero h1, .hero h1 .accent { animation: none; }
+}
+
+/* =====================================================
+   About page
+   ===================================================== */
+
+/* header laid over the campus photo */
+.about-page .site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 5;
+}
+
+/* ---------- Problem section (campus photo) ---------- */
+.problem {
+  min-height: 100vh;
+  padding: clamp(6.5rem, 11vw, 11rem) var(--page-gutter) clamp(3rem, 6vw, 7rem);
+  text-align: center;
+  background:
+    linear-gradient(rgba(24, 22, 110, 0.55), rgba(24, 22, 110, 0.7)),
+    url("images/pup-about.jpg") center / cover no-repeat;
+}
+
+.problem h1 {
+  margin: 0;
+  font-size: clamp(2rem, 3.8vw, 4.25rem);
+  font-weight: 700;
+  color: var(--text-light);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+.problem .subtitle {
+  margin: 0.4rem 0 clamp(2rem, 4vw, 4.5rem);
+  font-size: clamp(1rem, 1.5vw, 1.8rem);
+  font-style: italic;
+  color: var(--white);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.problem-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 2.5rem);
+  max-width: 90rem;
+  margin: 0 auto;
+}
+
+.problem-cards .card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(0.6rem, 1vw, 1.1rem);
+  min-height: clamp(10rem, 13vw, 16rem);
+  padding: clamp(1.5rem, 2.2vw, 2.75rem) clamp(1.25rem, 2vw, 2.5rem);
+  text-align: center;
+}
+
+.problem-cards .card h3 {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.8rem);
+  font-weight: 700;
+  color: var(--white);
+}
+
+.problem-cards .card p {
+  margin: 0;
+  font-size: clamp(0.85rem, 1.05vw, 1.25rem);
+  line-height: 1.5;
+}
+
+/* ---------- Scrolling strip ---------- */
+.ticker {
+  overflow: hidden;
+  padding: clamp(0.9rem, 1.4vw, 1.6rem) 0;
+  background: #dfe2f6;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 40s linear infinite;
+}
+
+.ticker:hover .ticker-track { animation-play-state: paused; }
+
+.ticker-group { display: flex; flex-shrink: 0; }
+
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 clamp(1.5rem, 3vw, 4rem);
+  font-size: clamp(1rem, 1.4vw, 1.7rem);
+  font-weight: 700;
+  white-space: nowrap;
+  color: #0b0b1e;
+}
+
+.ticker-item em { font-style: normal; color: #3a37d1; }
+
+.gear { width: 2.1em; height: 1.9em; color: #4a5fc1; }
+
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ---------- Team ---------- */
+.team {
+  padding: clamp(2.5rem, 5vw, 6rem) var(--page-gutter) clamp(3rem, 6vw, 7rem);
+}
+
+.team h2 {
+  margin: 0 0 clamp(3rem, 5vw, 6rem);
+  text-align: center;
+  font-size: clamp(1.8rem, 3vw, 3.5rem);
+  font-weight: 700;
+  color: var(--text-light);
+}
+
+.team-grid {
+  --avatar: clamp(4.5rem, 6.5vw, 8rem);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--avatar) / 2 + 2rem) clamp(1.5rem, 3vw, 3.5rem);
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.member {
+  position: relative;
+  padding: calc(var(--avatar) / 2 + 1.25rem) clamp(1.25rem, 2vw, 2.5rem) clamp(1.25rem, 2vw, 2.25rem);
+  text-align: center;
+  background: var(--card-bg);
+  border-radius: clamp(1.25rem, 1.8vw, 2.25rem);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.member:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 18px 40px rgba(18, 51, 245, 0.45), 0 0 0 1px rgba(220, 223, 245, 0.25);
+}
+
+.avatar {
+  position: absolute;
+  top: calc(var(--avatar) / -2);
+  left: 50%;
+  width: var(--avatar);
+  height: var(--avatar);
+  transform: translateX(-50%);
+  object-fit: cover;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.role {
+  margin: 0;
+  font-size: clamp(0.75rem, 0.85vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-light);
+}
+
+.member h3 {
+  margin: 0.35rem 0 0.9rem;
+  font-size: clamp(1rem, 1.15vw, 1.4rem);
+  font-weight: 700;
+  color: var(--white);
+}
+
+.bio {
+  margin: 0;
+  font-size: clamp(0.85rem, 0.95vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--white);
+}
+
+/* ---------- About page: responsive ---------- */
+@media (max-width: 900px) {
+  .problem-cards { grid-template-columns: minmax(0, 28rem); justify-content: center; }
+  .problem { min-height: 0; }
+}
+
+@media (max-width: 700px) {
+  .team-grid { grid-template-columns: minmax(0, 26rem); justify-content: center; }
+}
+
+@media (max-width: 560px) {
+  .about-page .site-header { position: static; background: rgba(24, 22, 110, 0.9); padding-bottom: 1rem; }
+  .problem { padding-top: 2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+  .member { transition: none; }
+  .member:hover { transform: none; }
+}
+
+/* =====================================================
+   About page motion
+   ===================================================== */
+
+@keyframes line-draw {
+  from { width: 0; }
+  to   { width: clamp(5rem, 9vw, 9rem); }
+}
+
+.problem h1 { animation: fade-up 0.8s ease-out backwards; }
+
+.problem .subtitle { animation: fade-up 0.8s ease-out 0.35s backwards; }
+
+/* thin accent line draws itself under the subtitle */
+.problem .subtitle::after {
+  content: "";
+  display: block;
+  height: 3px;
+  margin: 0.7rem auto 0;
+  width: clamp(5rem, 9vw, 9rem);
+  background: linear-gradient(90deg, transparent, #8f94ff, transparent);
+  border-radius: 2px;
+  animation: line-draw 0.9s ease-out 0.9s backwards;
+}
+
+/* the three problem cards rise in one after another */
+.problem-cards .card { animation: card-rise 0.7s ease-out backwards; }
+.problem-cards .card:nth-child(1) { animation-delay: 1s; }
+.problem-cards .card:nth-child(2) { animation-delay: 1.15s; }
+.problem-cards .card:nth-child(3) { animation-delay: 1.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .problem h1, .problem .subtitle, .problem .subtitle::after,
+  .problem-cards .card { animation: none; }
+}
+
+/* =====================================================
+   Login page
+   Header and footer come from the shared styles above.
+   ===================================================== */
+
+/* page keeps the shared dark gradient; the white card floats on it */
+.login-page main {
+  display: grid;
+  place-items: start center;
+  padding: clamp(1rem, 2vw, 2rem) var(--page-gutter) clamp(1rem, 2vw, 2rem);
+}
+
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4rem);
+  width: 100%;
+  max-width: 64rem;
+  padding: clamp(1.25rem, 2.5vw, 2.5rem) clamp(1.5rem, 4vw, 4rem);
+  color: #0b0b1e;
+  background: var(--white);
+  border-radius: clamp(0.75rem, 1vw, 1.25rem);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.login h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.2vw, 2.4rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #0b0b1e;
+}
+
+.login h1 span { color: #2d2aa8; }
+
+.login-sub {
+  margin: 0.25rem 0 clamp(1.25rem, 2vw, 2rem);
+  font-size: clamp(0.9rem, 1.1vw, 1.15rem);
+  letter-spacing: 0.1em;
+  color: #0b0b1e;
+}
+
+.login-form { display: flex; flex-direction: column; }
+
+.login-form label {
+  margin-bottom: 0.5rem;
+  font-size: clamp(0.9rem, 1vw, 1.1rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.login-form input {
+  width: 100%;
+  margin-bottom: clamp(1.25rem, 2vw, 1.75rem);
+  padding: 0.85rem 1.4rem;
+  font: inherit;
+  color: #0b0b1e;
+  background: #dfe2f6;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: 4px 6px 10px rgba(0, 0, 0, 0.18);
+}
+
+.login-form input:focus-visible {
+  outline: none;
+  border-color: var(--blue-accent);
+}
+
+/* shared by Login and Create Account: change the size here */
+.login-btn {
+  align-self: center;
+  width: 14rem;
+  margin-top: 0.5rem;
+  padding: 0.8rem 2rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--text-light);
+  background: var(--card-bg);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 4px 6px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 4px 10px 16px rgba(18, 51, 245, 0.35);
+}
+
+.login-btn:focus-visible {
+  outline: 3px solid var(--blue-accent);
+  outline-offset: 3px;
+}
+
+.login-visual {
+  align-self: stretch;
+  min-height: clamp(14rem, 22vw, 22rem);
+  height: 100%;
+  background: linear-gradient(180deg, #000000 0%, #2d2fc4 100%);
+  border-radius: 1.25rem;
+  box-shadow: 4px 8px 14px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 900px) {
+  .login { grid-template-columns: minmax(0, 28rem); justify-content: center; }
+  .login-visual { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-btn { transition: none; }
+  .login-btn:hover { transform: none; }
+}
+
+/* =====================================================
+   Register page
+   Reuses the login card, inputs and button styles.
+   ===================================================== */
+
+.register {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.5rem, 1.5vw, 1.5rem) clamp(2rem, 4vw, 4rem);
+}
+
+.register .login-sub { margin-bottom: 0; }
+
+/* short banner next to the heading */
+.register .login-visual {
+  align-self: center;
+  height: clamp(3.5rem, 5vw, 4.5rem);
+  min-height: 0;
+  border-radius: 1rem;
+}
+
+/* two columns of fields under the heading row */
+.register-form {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(2rem, 4vw, 4rem);
+}
+
+.register-form .field { display: flex; flex-direction: column; }
+
+.register-form .login-btn {
+  grid-column: 1 / -1;
+  justify-self: center;   /* centers the button across both columns */
+}
+
+@media (max-width: 900px) {
+  .register { grid-template-columns: minmax(0, 28rem); }
+  .register-form { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* =====================================================
+   Login and Register page motion
+   ===================================================== */
+
+@keyframes card-pop {
+  from { opacity: 0; transform: translateY(2rem) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* white card eases up into place */
+.login { animation: card-pop 0.7s ease-out backwards; }
+
+/* heading and subtitle follow */
+.login h1       { animation: fade-up 0.6s ease-out 0.25s backwards; }
+.login-sub      { animation: fade-up 0.6s ease-out 0.35s backwards; }
+
+/* gradient panel slides in from the right */
+.login-visual   { animation: slide-in-right 0.8s ease-out 0.3s backwards; }
+
+/* fields, then the button, appear one row at a time */
+.login-form > *                  { animation: fade-up 0.6s ease-out backwards; }
+.login-form > :nth-child(-n+2)   { animation-delay: 0.45s; }
+.login-form > :nth-child(3),
+.login-form > :nth-child(4)      { animation-delay: 0.6s; }
+.login-form > :nth-child(5)      { animation-delay: 0.75s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login, .login h1, .login-sub, .login-visual, .login-form > * { animation: none; }
+}
+
+/* =====================================================
+   Form errors (shown by the Python backend)
+   ===================================================== */
+
+.field-error {
+  display: block;
+  min-height: 0;
+  margin: 0.4rem 0 0 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #c4223c;
+}
+
+.field-error:empty { display: none; }
+
+.login-form input[aria-invalid="true"] { border-color: #c4223c; }
