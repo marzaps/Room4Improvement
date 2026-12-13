@@ -131,7 +131,8 @@ def register():
         db.execute(
             "INSERT INTO faculty (fullname, username, faculty_id, password_hash) "
             "VALUES (?, ?, ?, ?)",
-            (fullname, username, faculty_id, generate_password_hash(password)),
+            (fullname, username, faculty_id,
+             generate_password_hash(password, method="pbkdf2:sha256")),
         )
         db.commit()
     except sqlite3.IntegrityError:
@@ -311,33 +312,62 @@ def options():
 
     return jsonify(results=results)
 
-
-# ---------- TODO (other developer): booking ----------
-def not_done():
-    return jsonify(error="This feature is not available yet."), 501
-
-
+# ---------- Booking ----------
 @app.get("/api/reservations")
 def my_reservations():
-    # TODO: return the logged-in user's confirmed reservations as a JSON list.
-    # User: session["user_id"]
-    # Each item: {"id", "lab", "date", "start", "end", "status"}
-    return not_done()
+    rows = get_db().execute(
+        "SELECT id, lab, date, start_time, end_time, status "
+        "FROM reservations "
+        "WHERE user_id = ? AND status = 'Confirmed' "
+        "ORDER BY date, start_time",
+        (session["user_id"],),
+    ).fetchall()
+
+    return jsonify([
+        {"id": r["id"], "lab": r["lab"], "date": r["date"],
+         "start": r["start_time"], "end": r["end_time"], "status": r["status"]}
+        for r in rows
+    ])
 
 
 @app.post("/api/reservations")
 def reserve():
-    # TODO: save a booking in the reservations table.
-    # Input: request.get_json() has lab, date, start, end, students.
-    # Use read_booking() to validate and is_free() to check for clashes.
-    # Save status as 'Confirmed'. Return 201 on success, 409 if taken.
-    return not_done()
+    booking, error = read_booking(request.get_json(silent=True))
+    if error:
+        return jsonify(error=error), 400
+
+    if not is_free(booking):
+        return jsonify(error="That laboratory is already reserved at that time."), 409
+
+    db = get_db()
+    cur = db.execute(
+        "INSERT INTO reservations (user_id, lab, date, start_time, end_time, students, status) "
+        "VALUES (?, ?, ?, ?, ?, ?, 'Confirmed')",
+        (session["user_id"], booking["lab"], booking["date"],
+         booking["start"], booking["end"], booking["students"]),
+    )
+    db.commit()
+
+    return jsonify(id=cur.lastrowid, lab=booking["lab"], date=booking["date"],
+                   start=booking["start"], end=booking["end"],
+                   status="Confirmed"), 201
 
 
 @app.post("/api/reservations/<int:reservation_id>/cancel")
 def cancel(reservation_id):
-    # TODO: set status to 'Cancelled', only if it belongs to session["user_id"].
-    return not_done()
+    db = get_db()
+    cur = db.execute(
+        "UPDATE reservations SET status = 'Cancelled' "
+        "WHERE id = ? AND user_id = ? AND status = 'Confirmed'",
+        (reservation_id, session["user_id"]),
+    )
+    db.commit()
+
+    # 0 rows changed = wrong id, not your reservation, or already cancelled
+    if cur.rowcount == 0:
+        return jsonify(error="Reservation not found."), 404
+
+    return jsonify(id=reservation_id, status="Cancelled")
 
 
 init_db()
