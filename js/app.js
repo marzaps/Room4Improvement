@@ -1,27 +1,32 @@
-/* Temporary lang mga kosah backend palitanniyo na lang */
+// Display only. All checking and saving happens in app.py.
+let LABS = [];   // loaded from the database
 
-
-const LABS = [1, 2, 3, 4, 5, 6].map(n => ({ id: n, name: 'Comp Lab ' + n, room: 'S-' + (499 + n * 2), cap: 60 }));
-const KEY = 'r4_reservations';
-// One booking by someone else, so you can test the "unavailable" popup (Comp Lab 1, 20/12/2026, 8:00-10:00 AM).
-const SEED = [{ lab: 1, date: '2026-12-20', start: '08:00', end: '10:00', students: 30, mine: false, status: 'Confirmed' }];
-
-function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (Array.isArray(data)) return data;
-  } catch (e) {}
-  return SEED.slice();
+// Sends a request to Python. Goes to the login page if the session has ended.
+async function api(url, body) {
+  const res = await fetch(url, body && {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 401) location.href = 'login.html';
+  return { status: res.status, data: await res.json() };
 }
 
-function save(list) {
-  try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
-}
-
+// "Log out" links must end the session on the server.
+document.querySelectorAll('.site-nav a[href="login.html"]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = '/logout';
+    document.body.append(form);
+    form.submit();
+  });
+});
 const $ = id => document.getElementById(id);
 const query = new URLSearchParams(location.search);
-const lab = LABS.find(l => l.id === Number(query.get('lab')));
 const page = document.body.dataset.page;
+let lab;
 
 // ---------- formatting ----------
 const fmtDate = iso => iso.split('-').reverse().join('/');   // D/M/Y
@@ -40,21 +45,17 @@ function timeRange(start, end) {
 
 const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
-// ---------- booking rules ----------
-function isFree(labId, date, start, end) {
-  return !load().some(r => r.lab === labId && r.date === date && r.status === 'Confirmed' && start < r.end && end > r.start);
-}
-
-function isValid(v) {
-  return /^\d{4}-\d{2}-\d{2}$/.test(v.date) && /^\d{2}:\d{2}$/.test(v.start) && /^\d{2}:\d{2}$/.test(v.end) &&
-         v.end > v.start && v.students >= 1 && v.students <= 60;
-}
-
 function fillLab() {
   $('lab-name').textContent = lab.name;
   $('lab-room').textContent = lab.room;
   $('lab-cap').textContent = lab.cap;
+  if ($('students')) $('students').max = lab.cap;
 }
+
+async function start() {
+if (!['availability', 'result', 'reservations'].includes(page)) return;
+LABS = (await api('/api/labs')).data;
+lab = LABS.find(l => l.id === Number(query.get('lab')));
 
 // ---------- Page 2: availability checker ----------
 if (page === 'availability') {
@@ -66,18 +67,14 @@ if (page === 'availability') {
     $('popup-title').textContent = lab.name + ' is unavailable';
     $('another-time').href = 'availability.html?lab=' + lab.id;
 
-    $('check-form').addEventListener('submit', e => {
+    $('check-form').addEventListener('submit', async e => {
       e.preventDefault();
       const v = { date: $('date').value, start: $('start').value, end: $('end').value, students: Number($('students').value) };
-      let error = '';
-      if (!v.date || !v.start || !v.end || !v.students) error = 'Fill in the date, start time, end time and number of students.';
-      else if (v.date < todayIso()) error = 'Pick today or a future date.';
-      else if (v.end <= v.start) error = 'End time must be later than start time.';
-      else if (v.students < 1 || v.students > 60) error = 'Number of students must be between 1 and 60.';
-      $('error').textContent = error;
-      if (error) return;
+      const { data } = await api('/api/availability?' + new URLSearchParams({ lab: lab.id, ...v }));
+      $('error').textContent = data.error || '';
+      if (data.error) return;
 
-      if (isFree(lab.id, v.date, v.start, v.end)) {
+      if (data.free) {
         location.href = 'result.html?' + new URLSearchParams({ lab: lab.id, ...v });
       } else {
         $('popup-msg').textContent = lab.name + ' is already reserved on ' + fmtDate(v.date) + ', ' + timeRange(v.start, v.end) +
@@ -91,7 +88,7 @@ if (page === 'availability') {
 // ---------- Page 3: result (available) ----------
 if (page === 'result') {
   const v = { date: query.get('date') || '', start: query.get('start') || '', end: query.get('end') || '', students: Number(query.get('students')) };
-  if (!lab || !isValid(v)) {
+  if (!lab || !v.date || !v.start || !v.end || !v.students) {
     location.replace('labs.html');
   } else {
     fillLab();
@@ -101,42 +98,36 @@ if (page === 'result') {
     $('r-end').value = t12(v.end);
     $('r-students').value = v.students + ' students';
 
-    $('reserve').addEventListener('click', e => {
+    $('reserve').addEventListener('click', async e => {
       e.preventDefault();
-      if (!isFree(lab.id, v.date, v.start, v.end)) {   // someone may have booked it in the meantime
-        location.href = 'availability.html?lab=' + lab.id + '#unavailable';
-        return;
-      }
-      const list = load();
-      list.push({ lab: lab.id, ...v, mine: true, status: 'Confirmed' });
-      save(list);
-      location.href = 'reservations.html';
+      const { status, data } = await api('/api/reservations', { lab: lab.id, ...v });
+      if (status === 201) location.href = 'reservations.html';
+      else if (status === 409) location.href = 'availability.html?lab=' + lab.id + '#unavailable';
+      else alert(data.error);
     });
   }
 }
 
 // ---------- Page 4: my reservations ----------
 if (page === 'reservations') {
-  const draw = () => {
-    const rows = load()
-      .map((r, i) => ({ ...r, i }))
-      .filter(r => r.mine && r.status === 'Confirmed')
-      .sort((a, b) => (a.date + a.start).localeCompare(b.date + b.start));
+  const draw = async () => {
+    const { data: rows } = await api('/api/reservations');
     $('rows').innerHTML = rows.length
       ? rows.map(r => `<tr><td>${LABS.find(l => l.id === r.lab).name.toUpperCase()}</td><td>${fmtDate(r.date)}</td>` +
-          `<td>${timeRange(r.start, r.end)}</td><td>${r.status}</td><td><a href="#" data-i="${r.i}">Cancel</a></td></tr>`).join('')
+          `<td>${timeRange(r.start, r.end)}</td><td>${r.status}</td><td><a href="#" data-id="${r.id}">Cancel</a></td></tr>`).join('')
       : '<tr><td colspan="5" class="empty">No reservations yet. Reserve a laboratory from the Laboratories page.</td></tr>';
   };
 
-  $('rows').addEventListener('click', e => {
-    const link = e.target.closest('a[data-i]');
+  $('rows').addEventListener('click', async e => {
+    const link = e.target.closest('a[data-id]');
     if (!link) return;
     e.preventDefault();
     if (!confirm('Cancel this reservation?')) return;
-    const list = load();
-    list[link.dataset.i].status = 'Cancelled';
-    save(list);
+    await api('/api/reservations/' + link.dataset.id + '/cancel', {});
     draw();
   });
   draw();
 }
+}
+
+start();
