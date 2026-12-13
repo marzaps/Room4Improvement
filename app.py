@@ -2,12 +2,16 @@
 import os
 import secrets
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from itertools import islice
 from pathlib import Path
 
 from flask import (Flask, abort, g, jsonify, redirect, request,
                    send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
+
+from counting import (combination, list_combinations, list_permutations,
+                      permutation)
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = BASE_DIR / "room4improvement.db"
@@ -41,7 +45,7 @@ def close_db(_error):
 def init_db():
     db = sqlite3.connect(DATABASE)
     db.execute("""
-        CREATE TABLE IF NOT EXISTS users (
+        CREATE TABLE IF NOT EXISTS faculty (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             fullname      TEXT NOT NULL,
             username      TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -50,7 +54,7 @@ def init_db():
         )
     """)
     db.execute("""
-        CREATE TABLE IF NOT EXISTS labs (
+        CREATE TABLE IF NOT EXISTS laboratories (
             id       INTEGER PRIMARY KEY,
             name     TEXT NOT NULL,
             room     TEXT NOT NULL,
@@ -58,14 +62,14 @@ def init_db():
         )
     """)
     db.executemany(
-        "INSERT OR IGNORE INTO labs VALUES (?, ?, ?, ?)",
+        "INSERT OR IGNORE INTO laboratories VALUES (?, ?, ?, ?)",
         [(n, f"Comp Lab {n}", f"S-{499 + n * 2}", 60) for n in range(1, 7)],
     )
     db.execute("""
         CREATE TABLE IF NOT EXISTS reservations (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id    INTEGER NOT NULL REFERENCES users(id),
-            lab        INTEGER NOT NULL REFERENCES labs(id),
+            user_id    INTEGER NOT NULL REFERENCES faculty(id),
+            lab        INTEGER NOT NULL REFERENCES laboratories(id),
             date       TEXT NOT NULL,
             start_time TEXT NOT NULL,
             end_time   TEXT NOT NULL,
@@ -125,7 +129,7 @@ def register():
     db = get_db()
     try:
         db.execute(
-            "INSERT INTO users (fullname, username, faculty_id, password_hash) "
+            "INSERT INTO faculty (fullname, username, faculty_id, password_hash) "
             "VALUES (?, ?, ?, ?)",
             (fullname, username, faculty_id, generate_password_hash(password)),
         )
@@ -142,7 +146,7 @@ def login():
     password = request.form.get("password", "")
 
     user = get_db().execute(
-        "SELECT * FROM users WHERE username = ?", (username,)
+        "SELECT * FROM faculty WHERE username = ?", (username,)
     ).fetchone()
 
     if user is None or not check_password_hash(user["password_hash"], password):
@@ -176,7 +180,7 @@ def read_booking(data):
     except (KeyError, TypeError, ValueError):
         return None, "Fill in the date, start time, end time and number of students."
 
-    room = get_db().execute("SELECT capacity FROM labs WHERE id = ?", (lab,)).fetchone()
+    room = get_db().execute("SELECT capacity FROM laboratories WHERE id = ?", (lab,)).fetchone()
     if room is None:
         return None, "That laboratory does not exist."
     if day < date.today():
@@ -207,7 +211,14 @@ def protect_api():
 
 @app.get("/api/labs")
 def labs():
-    rows = get_db().execute("SELECT id, name, room, capacity AS cap FROM labs ORDER BY id")
+    now = datetime.now()
+    rows = get_db().execute(
+        "SELECT id, name, room, capacity AS cap, EXISTS ("
+        "  SELECT 1 FROM reservations r WHERE r.lab = laboratories.id AND r.status = 'Confirmed'"
+        "  AND r.date = :date AND r.start_time <= :time AND r.end_time > :time"
+        ") AS reserved FROM laboratories ORDER BY id",
+        {"date": now.strftime("%Y-%m-%d"), "time": now.strftime("%H:%M")},
+    )
     return jsonify([dict(row) for row in rows])
 
 
@@ -217,6 +228,88 @@ def availability():
     if error:
         return jsonify(error=error), 400
     return jsonify(free=is_free(booking))
+
+
+# ---------- Counting principles ----------
+TIME_SLOTS = [("07:00", "09:00"), ("09:00", "11:00"), ("11:00", "13:00"),
+              ("13:00", "15:00"), ("15:00", "17:00"), ("17:00", "19:00")]
+
+
+def slot_name(day, start, end):
+    return f"{datetime.strptime(day, '%Y-%m-%d'):%a %d %b}, {start}-{end}"
+
+
+@app.get("/api/options")
+def options():
+    """Fundamental counting principle, combinations and permutations."""
+    try:
+        students = int(request.args["students"])
+        sections = int(request.args["sections"])
+        sessions = int(request.args["sessions"])
+        first = datetime.strptime(request.args["from"], "%Y-%m-%d").date()
+        last = datetime.strptime(request.args["to"], "%Y-%m-%d").date()
+    except (KeyError, ValueError):
+        return jsonify(error="Fill in every field."), 400
+
+    if first < date.today() or not 0 <= (last - first).days <= 6:
+        return jsonify(error="Choose up to 7 days, starting today or later."), 400
+    if students < 1 or not 1 <= sections <= 6 or not 1 <= sessions <= 10:
+        return jsonify(error="Use at least 1 student, 1 to 6 sections and 1 to 10 sessions."), 400
+
+    # No classes on Sunday.
+    days = [(first + timedelta(n)).isoformat() for n in range((last - first).days + 1)
+            if (first + timedelta(n)).weekday() != 6]
+    labs = get_db().execute(
+        "SELECT id, name FROM laboratories WHERE capacity >= ? ORDER BY id", (students,)
+    ).fetchall()
+    if not days or not labs:
+        return jsonify(error="No class days or no lab big enough for that request."), 400
+
+    # For every time slot, which suitable labs are free?
+    free = {}
+    for day in days:
+        for start, end in TIME_SLOTS:
+            free[(day, start, end)] = [
+                lab["name"] for lab in labs
+                if is_free({"lab": lab["id"], "date": day, "start": start, "end": end})
+            ]
+
+    # 1. Fundamental counting principle
+    total = len(labs) * len(days) * len(TIME_SLOTS)
+    open_count = sum(len(names) for names in free.values())
+
+    # 2. Combination: pick the weekly meeting times (order does not matter)
+    usable = [slot for slot, names in free.items() if len(names) >= sections]
+    n, r = len(usable), sessions
+    schedules = [[slot_name(*slot) for slot in group]
+                 for group in islice(list_combinations(usable, r), 5)]
+
+    results = [
+        {"title": f"{open_count} booking options",
+         "work": [f"Suitable labs x days x time slots = {len(labs)} x {len(days)} x {len(TIME_SLOTS)} = {total}",
+                  f"Minus {total - open_count} already reserved = {open_count}"],
+         "examples": []},
+        {"title": f"{combination(n, r)} possible schedules",
+         "work": [f"n = {n} time slots with at least {sections} free lab(s), r = {r} session(s)",
+                  f"C({n},{r}) = {n}! / ({r}! x {n - r}!) = {combination(n, r)}" if r <= n
+                  else f"C({n},{r}) = 0 because r is greater than n"],
+         "examples": ["; ".join(group) for group in schedules]},
+    ]
+
+    # 3. Permutation: which section gets which lab (order matters)
+    slot = usable[0] if usable else next(iter(free))
+    names, k = free[slot], sections
+    m = len(names)
+    results.append({
+        "title": f"{permutation(m, k)} lab assignments",
+        "work": [f"At {slot_name(*slot)}: n = {m} free labs, r = {k} section(s)",
+                 f"P({m},{k}) = {m}! / {m - k}! = {permutation(m, k)}" if k <= m
+                 else f"P({m},{k}) = 0 because r is greater than n"],
+        "examples": [", ".join(f"Section {chr(65 + i)} in {name}" for i, name in enumerate(order))
+                     for order in islice(list_permutations(names, k), 5)],
+    })
+
+    return jsonify(results=results)
 
 
 # ---------- TODO (other developer): booking ----------

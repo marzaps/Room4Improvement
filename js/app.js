@@ -53,9 +53,44 @@ function fillLab() {
 }
 
 async function start() {
-if (!['availability', 'result', 'reservations'].includes(page)) return;
+if (!['labs', 'availability', 'result', 'reservations'].includes(page)) return;
 LABS = (await api('/api/labs')).data;
 lab = LABS.find(l => l.id === Number(query.get('lab')));
+
+// ---------- Page 1: laboratories and scheduling options ----------
+if (page === 'labs') {
+  $('rows').innerHTML = LABS.map(l => `<tr><td data-label="Laboratory">${l.name.toUpperCase()}</td>` +
+    `<td data-label="Room">${l.room}</td><td data-label="Capacity">${l.cap}</td>` +
+    `<td data-label="Status">${l.reserved ? 'Reserved' : 'Available'}</td>` +
+    `<td data-label="Action"><a href="availability.html?lab=${l.id}">View</a></td></tr>`).join('');
+
+  $('from').min = $('to').min = todayIso();
+
+  const add = (parent, tag, text) => {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    parent.append(el);
+    return el;
+  };
+
+  $('options-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const { data } = await api('/api/options?' + new URLSearchParams(new FormData(e.target)));
+    $('options-error').textContent = data.error || '';
+    $('options-output').hidden = !data.results;
+    $('options-result').replaceChildren();
+    $('options-explanation').replaceChildren();
+    (data.results || []).forEach(result => {
+      add($('options-result'), 'h3', result.title);
+      if (result.examples.length) {
+        const list = add($('options-result'), 'ul', '');
+        result.examples.forEach(item => add(list, 'li', item));
+      }
+      add($('options-explanation'), 'h3', result.title);
+      result.work.forEach(line => add($('options-explanation'), 'p', line));
+    });
+  });
+}
 
 // ---------- Page 2: availability checker ----------
 if (page === 'availability') {
@@ -65,7 +100,6 @@ if (page === 'availability') {
     fillLab();
     $('date').min = todayIso();
     $('popup-title').textContent = lab.name + ' is unavailable';
-    $('another-time').href = 'availability.html?lab=' + lab.id;
 
     $('check-form').addEventListener('submit', async e => {
       e.preventDefault();

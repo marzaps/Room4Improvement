@@ -41,6 +41,7 @@
             <th scope="col">Laboratory</th>
             <th scope="col">Room</th>
             <th scope="col">Capacity</th>
+            <th scope="col">Status</th>
             <th scope="col">Action</th>
           </tr>
         </thead>
@@ -84,10 +85,34 @@
         </tbody>
       </table>
     </section>
+    <section class="lab-card" aria-labelledby="options-title" style="margin-top: 2rem">
+      <form class="details" id="options-form">
+        <h2 id="options-title">Scheduling options</h2>
+        <p>Faculty need to find lab times for several class sections without clashing with
+           existing reservations. Enter your class needs to count and list the possible choices.</p>
+        <label>Students per section <input type="number" name="students" min="1" max="60" required></label>
+        <div class="row">
+          <label>From <input type="date" id="from" name="from" required></label>
+          <label>To (up to 7 days) <input type="date" id="to" name="to" required></label>
+        </div>
+        <div class="row">
+          <label>Sessions per week <input type="number" name="sessions" min="1" max="10" required></label>
+          <label>Number of sections <input type="number" name="sections" min="1" max="6" required></label>
+        </div>
+        <p class="error" id="options-error" role="alert"></p>
+        <button class="btn" type="submit">Compute Options</button>
+        <div id="options-output" aria-live="polite" hidden>
+          <h2>Results</h2>
+          <div id="options-result"></div>
+          <h2>Explanation</h2>
+          <div id="options-explanation"></div>
+        </div>
+      </form>
+    </section>
   </main>
 
   <footer class="site-footer">
-    <span>Room4Improvement Project @ 2026</span>
+    <span>Room4Improvement Project © 2026</span>
     <span>PUP Manila</span>
   </footer>
 
