@@ -1,5 +1,6 @@
 """Room4Improvement backend: accounts and lab reservations (Flask + SQLite)."""
 import os
+import re
 import secrets
 import sqlite3
 from datetime import date, datetime, timedelta
@@ -15,6 +16,11 @@ from counting import (combination, list_combinations, list_permutations,
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = BASE_DIR / "room4improvement.db"
+
+# Faculty ID format. Example: 2024-12345 (4 digits, a dash, 5 digits).
+# Change this one line to match the format your group agrees on.
+FACULTY_ID_PATTERN = re.compile(r"^\d{4}-\d{5}$")
+FACULTY_ID_HINT = "YYYY-NNNNN"
 
 # static_folder=None: only the pages and folders listed below are public,
 # so app.py and the database can't be downloaded from the browser.
@@ -125,6 +131,8 @@ def register():
         return redirect("/register.html?error=missing")
     if len(password) < 8:
         return redirect("/register.html?error=short")
+    if not FACULTY_ID_PATTERN.match(faculty_id):
+        return redirect("/register.html?error=badid")
 
     db = get_db()
     try:

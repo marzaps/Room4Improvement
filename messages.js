@@ -3,6 +3,7 @@ const params = new URLSearchParams(location.search);
 const messages = {
   missing: "Please fill in all fields.",
   short: "Password must be at least 8 characters.",
+  badid: "Faculty ID must follow the format YYYY-NNNNN.",
   taken: "That username or Faculty ID is already registered.",
   invalid: "Wrong username or password.",
 };

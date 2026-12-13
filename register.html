@@ -57,7 +57,9 @@
 
         <div class="field">
           <label for="faculty-id">Faculty ID</label>
-          <input type="text" id="faculty-id" name="faculty_id" required>
+          <input type="text" id="faculty-id" name="faculty_id"
+          pattern="\d{4}-\d{5}" placeholder="YYYY-NNNNN"
+          title="Format: YYYY-NNNNN" required>
         </div>
 
         <div class="field">
