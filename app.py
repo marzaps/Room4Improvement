@@ -11,7 +11,7 @@ from flask import (Flask, abort, g, jsonify, redirect, request,
                    send_from_directory, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from counting import (combination, list_combinations, list_permutations,
+from counting import (combination, count_options, list_combinations, list_permutations,
                       permutation)
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -284,7 +284,7 @@ def options():
             ]
 
     # 1. Fundamental counting principle
-    total = len(labs) * len(days) * len(TIME_SLOTS)
+    total = count_options([len(labs) * len(days) * len(TIME_SLOTS)])
     open_count = sum(len(names) for names in free.values())
 
     # 2. Combination: pick the weekly meeting times (order does not matter)

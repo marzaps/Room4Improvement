@@ -41,3 +41,8 @@ def list_permutations(items, r):
     for i, item in enumerate(items):
         for others in list_permutations(items[:i] + items[i + 1:], r - 1):
             yield [item] + others
+
+def count_options(choices):
+    """Fundamental Counting Principle, written recursively:
+    n1 x n2 x ... x nk = n1 x (n2 x ... x nk), and an empty list gives 1."""
+    return 1 if not choices else choices[0] * count_options(choices[1:])
